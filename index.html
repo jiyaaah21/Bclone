@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blinkit Clone - Store</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        .main { max-width: 1100px; margin: 0 auto; padding: 20px; }
+        header { display: flex; justify-content: space-between; align-items: center; padding: 15px 5%; border-bottom: 1px solid #ddd; position: sticky; top: 0; background: white; z-index: 100; }
+        .logo { font-size: 26px; font-weight: 900; color: #F7CB05; }
+        .cart-box { background: #0c831f; color: white; padding: 10px 20px; border-radius: 8px; font-weight: bold; }
+        
+        .product-grid { display: flex; flex-wrap: wrap; gap: 20px; margin: 30px 0; }
+        .card { border: 1px solid #eee; padding: 15px; border-radius: 12px; width: 200px; transition: 0.3s; }
+        .card:hover { box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .card img { width: 100%; border-radius: 8px; }
+        .add-btn { width: 100%; padding: 8px; background: #fff; border: 1px solid #0c831f; color: #0c831f; border-radius: 5px; cursor: pointer; font-weight: bold; margin-top: 10px; }
+        .add-btn:hover { background: #0c831f; color: white; }
+
+        .checkout-section { background: #f9f9f9; padding: 30px; border-radius: 15px; border: 1px dashed #ccc; }
+        input, textarea { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 8px; }
+        .place-order-btn { width: 100%; padding: 15px; background: #0c831f; color: white; border: none; border-radius: 8px; font-size: 18px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">blinkit</div>
+      
+        <a href="cart.html" style="text-decoration: none;">
+    <div class="cart-box">My Cart: <span id="cart-count">0</span> items</div>
+</a>
+    </header>
+
+    <div class="main">
+        <h2>Dairy & Breakfast</h2>
+        <div class="product-grid">
+            <div class="card">
+                <img src="https://placehold.co/150x150/png?text=Milk" alt="Milk">
+                <h4>Amul Milk</h4>
+                <p>₹27</p>
+                <button class="add-btn" onclick="addToCart('Amul Milk', 27)">ADD</button>
+            </div>
+            <div class="card">
+                <img src="https://placehold.co/150x150/png?text=Bread" alt="Bread">
+                <h4>Harvest Bread</h4>
+                <p>₹45</p>
+                <button class="add-btn" onclick="addToCart('Harvest Bread', 45)">ADD</button>
+            </div>
+        </div>
+
+        
+        <div class="checkout-section">
+            <h3>Delivery Details</h3>
+            <form id="orderForm">
+                <input type="text" id="custName" placeholder="Enter Your Full Name" required>
+                <textarea id="custAddress" placeholder="Enter Full Delivery Address" rows="3" required></textarea>
+                <button type="submit" class="place-order-btn">Place Order</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Global Cart Array
+        let cart = JSON.parse(localStorage.getItem('blinkit_cart')) || [];
+
+        function updateCartUI() {
+            document.getElementById('cart-count').innerText = cart.length;
+        }
+
+        // Add to Cart Function
+        function addToCart(pName, pPrice) {
+            console.log("Adding:", pName); 
+            cart.push({ name: pName, price: pPrice });
+            localStorage.setItem('blinkit_cart', JSON.stringify(cart));
+            updateCartUI();
+        }
+
+        // Handle Order Placement
+        document.getElementById('orderForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if(cart.length === 0) {
+                alert("Your cart is empty!");
+                return;
+            }
+
+            const orderData = {
+                customerName: document.getElementById('custName').value,
+                customerAddress: document.getElementById('custAddress').value,
+                items: cart,
+                orderDate: new Date().toLocaleString()
+            };
+
+            // Save to the SHARED key "admin_orders"
+            let allOrders = JSON.parse(localStorage.getItem('admin_orders')) || [];
+            allOrders.push(orderData);
+            localStorage.setItem('admin_orders', JSON.stringify(allOrders));
+
+            alert("Success! Order placed for " + orderData.customerName);
+            
+            // Clear Cart after order
+            cart = [];
+            localStorage.removeItem('blinkit_cart');
+            updateCartUI();
+            this.reset();
+        });
+
+        // Initialize UI
+        updateCartUI();
+    </script>
+</body>
+</html>
